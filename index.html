@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#08081a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="虛擬分身">
+<meta name="description" content="用手機或電腦鏡頭，即時驅動你的虛擬分身；AI 主播幫你聊天念稿，一鍵錄影截圖。">
+<title>AI 虛擬分身直播間</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<script src="./Core/live2dcubismcore.min.js"></script>
+  <script type="module" crossorigin src="./assets/index-F9ryY36S.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DlAjYCuk.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff5fa2"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><circle cx="12" cy="14" r="2.4" fill="#fff"/><circle cx="20" cy="14" r="2.4" fill="#fff"/><path d="M11 20c2.8 2.6 7.2 2.6 10 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span>
+    <div class="bt"><b>AI 虛擬分身直播間</b><small id="brandSub">你的表情，即時變成角色</small></div></div>
+  <div class="pills"><span class="pill" id="pillTrack"><i></i><span>待機中</span></span><span class="pill ghost" id="pillFps"></span></div>
+  <div class="actions">
+    <button class="icon" id="btnShot" title="截圖"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>截圖</span></button>
+    <button class="rec" id="btnRec" title="錄影"><i></i><span>錄影</span></button>
+    <button class="icon" id="btnWorks" title="我的作品"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 15l5-4 4 3 3-2 4 3"/></svg><span>作品</span><em id="worksN" hidden>0</em></button>
+    <button class="icon" id="btnHelp" title="使用說明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>說明</span></button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="left">
+    <section class="panel" data-tab="char" id="pChar">
+      <h2>角色</h2>
+      <div class="chars" id="chars"></div>
+      <h3>背景</h3>
+      <div class="bgs" id="bgs"></div>
+      <input type="file" id="bgFile" accept="image/*" hidden>
+      <h3>畫面</h3>
+      <div class="seg" id="segAspect"><button data-v="land">橫式 16:9</button><button data-v="port">直式 9:16</button></div>
+      <label class="switch"><input type="checkbox" id="optName" checked><span></span>顯示名牌</label>
+    </section>
+  </aside>
+
+  <div class="center">
+    <div class="stagewrap" id="stagewrap">
+      <canvas id="program" width="1280" height="720"></canvas>
+      <div class="loading" id="loading"><div class="spin"></div><span id="loadingTxt">載入角色…</span></div>
+      <div class="toast" id="toast"></div>
+    </div>
+    <div class="quick" id="quick"></div>
+  </div>
+
+  <aside class="right">
+    <section class="panel" data-tab="drive" id="pDrive">
+      <h2>驅動方式</h2>
+      <div class="seg three" id="segSource"><button data-v="camera">攝影機</button><button data-v="demo">示範</button><button data-v="off">自動待機</button></div>
+      <div class="pipcard">
+        <canvas id="pip" width="384" height="240"></canvas>
+        <div class="pipempty" id="pipEmpty"><b>還沒開啟鏡頭</b><span>選「攝影機」用你的臉驅動，<br>或選「示範」先看效果</span></div>
+        <div class="piptag" id="pipTag"></div>
+      </div>
+      <div class="row2">
+        <button class="soft" id="btnCalib">重新校正正面</button>
+        <select id="selDemo" hidden><option value="a">示範 A：表情豐富</option><option value="b">示範 B：眨眼眼神</option></select>
+      </div>
+      <h3>追蹤引擎</h3>
+      <div class="engines" id="engines">
+        <button data-v="mp"><b>精準模式</b><small>52 種表情係數（第 6 章）</small></button>
+        <button data-v="book"><b>書上演算法</b><small>68 點＋solvePnP（第 5 章）</small></button>
+      </div>
+      <p class="note">影像只在這台裝置上計算，不會上傳。</p>
+    </section>
+
+    <section class="panel host" data-tab="host" id="pHost">
+      <h2>AI 主播 <span class="speaking" id="speaking" hidden><i></i><i></i><i></i>說話中</span></h2>
+      <div class="seg" id="segHost"><button data-v="chat">聊天</button><button data-v="script">念稿</button></div>
+      <div id="hostChat">
+        <div class="chat" id="chat"></div>
+        <div class="sugg" id="sugg"></div>
+        <form class="ask" id="askForm"><input id="ask" placeholder="跟主播聊天…" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="送出"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></svg></button></form>
+      </div>
+      <div id="hostScript" hidden>
+        <div class="scripts" id="scripts"></div>
+        <textarea id="script" rows="5" placeholder="在這裡貼上或輸入稿子，主播會用自己的聲音一句一句念，並顯示字幕。"></textarea>
+        <div class="row2"><button class="primary" id="btnRead">▶ 開始念稿</button><button class="soft" id="btnStop">停止</button></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="optMute"><span></span>靜音（只動嘴和字幕）</label>
+      <p class="note" id="voiceNote"></p>
+    </section>
+  </aside>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="char"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>角色</button>
+  <button data-tab="drive"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>驅動</button>
+  <button data-tab="host"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></svg>AI 主播</button>
+  <button data-tab="none" id="tabHide"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>收起</button>
+</nav>
+
+<div class="modal" id="worksModal" hidden>
+  <div class="sheet">
+    <div class="sheethead"><h2>我的作品</h2><button class="x" data-close>✕</button></div>
+    <p class="note" id="worksNote">截圖和錄影會先放在這裡（關掉網頁就會清空），按「儲存」存到電腦或手機相簿。</p>
+    <div class="works" id="works"></div>
+  </div>
+</div>
+
+<div class="modal" id="recModal" hidden>
+  <div class="sheet small">
+    <div class="sheethead"><h2>開始錄影</h2><button class="x" data-close>✕</button></div>
+    <p>會錄下整個直播畫面（角色、背景、名牌、字幕）。</p>
+    <label class="switch"><input type="checkbox" id="optMic"><span></span>同時錄我的麥克風聲音</label>
+    <p class="note">AI 主播的語音由系統念出，錄影檔裡不會有主播的聲音（字幕會錄進去）。要有聲音請開麥克風，自己配音。</p>
+    <button class="primary wide" id="btnRecGo">● 開始錄影</button>
+  </div>
+</div>
+
+<div class="modal" id="helpModal" hidden>
+  <div class="sheet">
+    <div class="sheethead"><h2 id="helpTitle">歡迎來到 AI 虛擬分身直播間</h2><button class="x" data-close>✕</button></div>
+    <ol class="steps">
+      <li><b>選一個角色</b><span>6 位虛擬分身，各有自己的聲音與個性。</span></li>
+      <li><b>開啟攝影機</b><span>你眨眼、張嘴、轉頭、挑眉，角色馬上跟著做。沒有鏡頭可以先看「示範」。</span></li>
+      <li><b>讓 AI 主播開口</b><span>在「AI 主播」聊天，或貼上稿子讓角色幫你念，畫面自動上字幕。</span></li>
+      <li><b>錄影、截圖</b><span>右上角一鍵錄下整個直播畫面；手機可直接存到相簿。綠幕背景可以放進 OBS 去背。</span></li>
+    </ol>
+    <div class="row2"><button class="primary" id="goCam">用我的攝影機</button><button class="soft" id="goDemo">先看示範</button></div>
+    <p class="note">隱私：臉部追蹤全部在你的裝置上計算，畫面不會上傳到任何伺服器。<br>技術：《打造元宇宙中的另一個你：虛擬偶像 AI 實作》第 3、5、6、7 章的方法，改寫成瀏覽器版。角色：Live2D 官方範例模型。<a href="LICENSES.txt" target="_blank">授權說明</a></p>
+  </div>
+</div>
+
+<video id="cam" playsinline muted hidden></video>
+</body>
+</html>

@@ -1,0 +1,25 @@
+AI 虛擬分身直播間 — 使用的第三方元件與素材
+
+== Live2D Cubism Core（live2dcubismcore.min.js）
+Live2D Proprietary Software License Agreement — 依 RedistributableFiles.txt 屬可再散布檔案。
+https://www.live2d.com/eula/live2d-proprietary-software-license-agreement_en.html
+
+== Live2D Cubism SDK for Web Framework（已編譯進主程式）
+Live2D Open Software License Agreement
+https://www.live2d.com/eula/live2d-open-software-license-agreement_en.html
+
+== 角色模型 Haru、Hiyori、Natori、Mao、Mark、Wanko（Resources/）
+Live2D Inc. 官方範例模型，依 Live2D Free Material License Agreement 使用（個人、非商業）。
+https://www.live2d.com/eula/live2d-free-material-license-agreement_en.html
+各模型的使用條件：https://docs.live2d.com/cubism-editor-manual/sample-model/
+本網站為個人作品；營業額達一千萬日圓以上的事業單位使用 Cubism SDK 須另取得 Live2D 出版許諾。
+
+== MediaPipe Tasks Vision 與 Face Landmarker 模型（mediapipe/）
+Copyright Google LLC — Apache License 2.0
+https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE
+
+== 示範資料（demo/track_*.json）
+只含臉部特徵點座標與表情係數等數字（由公開研究範例影片計算而得），不含任何影像或聲音。
+
+== 其餘程式、介面、背景、圖示
+本站自製。
